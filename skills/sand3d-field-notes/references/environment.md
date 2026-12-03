@@ -10,7 +10,13 @@ Verified on sand3d 1.6.3 (source digest `fee4e403d8206135`), Blender 5.2.3 LTS a
 | Python 3.11 | `bpy` 4.5 LTS: supported, older Blender inside |
 | Python 3.12, 3.14 | no `bpy` wheel: `pip install sand3d` fails; Blender 5.2's own Python is 3.14, so system Blender is a different interpreter |
 
-From sand3d's `pyproject.toml`: `requires-python = ">=3.11,!=3.12.*,<3.14"`, with `bpy>=4.5,<4.6` on 3.11 and `bpy>=5.2,<5.3` on 3.13.
+From sand3d's `pyproject.toml`: `requires-python = ">=3.11,!=3.12.*,<3.14"`, with `bpy>=4.5,<4.6` on 3.11 and `bpy>=5.2,<5.3` on 3.13. The `bpy` wheel itself depends on `numpy>=2.2,<3`, `zstandard`, `cattrs`, `cython` and `requests` (here numpy 2.5.4, zstandard 0.25.0), so a sand3d venv has them without another install.
+
+Two things about that numpy, and one order of imports:
+
+- numpy 2 has no `np.cross` for 2-D vectors: it raises. Write the cross product out, `x1 * y2 - y1 * x2`.
+- `np.fromiter` over one value gives a 0-d array; `np.array(sorted(s), dtype=np.intp)` over a set gives the shape you meant.
+- `import bmesh` before `import bpy` raises `ModuleNotFoundError`: `bpy` first, it starts Blender.
 
 ## A new machine
 
